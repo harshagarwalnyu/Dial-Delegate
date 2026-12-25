@@ -17,7 +17,7 @@
 <% @call_requests.each do |request| %>
   <div class="call_request">
     <p><%= request.task_description %></p>
-    <p>Status: <%= request.status_label %></p>
+    <p class="status status-<%= request.status.dasherize %>">Status: <%= request.status_label %></p>
 
     <%= link_to "View",
         call_request_path(request) %>

@@ -1,7 +1,13 @@
+<% waiting = @call_request.confirmed_at? && !@call_request.finished? && !@call_request.call_started? %>
+<% active_call = @call_request.calls.find { |call| call.end_time.nil? } %>
+<% if waiting || active_call %>
+  <% content_for :head do %><meta http-equiv="refresh" content="3"><% end %>
+<% end %>
+
 <h1>Review Call Request</h1>
 
 <p><%= @call_request.task_description %></p>
-<p>Status: <%= @call_request.status_label %></p>
+<p class="status status-<%= @call_request.status.dasherize %>">Status: <%= @call_request.status_label %></p>
 <% if @call_request.scheduled_time.present? %>
   <p>
     Scheduled for
@@ -24,6 +30,9 @@
           <%= clock_time(call.start_time) %> - In progress
         <% end %>
         <%= link_to "View transcript", call_request_call_path(@call_request, call) %>
+        <% if call.end_time.nil? %>
+          <%= link_to "Watch live", live_transcript_path(call) %>
+        <% end %>
       </li>
     <% end %>
   </ul>
@@ -31,18 +40,33 @@
   <p>No call attempts yet</p>
 <% end %>
 
+<% next_try = @call_request.follow_ups.find { |follow_up| follow_up.status == "scheduled" } %>
+<% if next_try && !@call_request.finished? %>
+  <p class="hint">Nobody was reached. The agent will try again at <%= clock_time(next_try.scheduled_at) %>.</p>
+<% end %>
+
+<% unless @call_request.finished? || @call_request.call_started? %>
+<p class="hint">
+  <% if @call_request.business %>
+    The agent will call <%= @call_request.business.business_name %>.
+  <% else %>
+    No company chosen yet. <%= link_to "Choose who to call", service_finder_path(call_request_id: @call_request.id) %>
+  <% end %>
+  Check the details below. The agent calls after you confirm them.
+</p>
+
 <%= form_with model: @call_request,
     url: confirm_call_request_path(@call_request),
     method: :patch do |form| %>
 
   <div>
     <%= form.label :interpreted_task, "Interpreted task" %>
-    <%= form.text_area :interpreted_task %>
+    <%= form.text_area :interpreted_task, value: @call_request.interpreted_task || @call_request.task_description %>
   </div>
 
   <div>
     <%= form.label :provider_name, "Subscription provider" %>
-    <%= form.text_field :provider_name %>
+    <%= form.text_field :provider_name, value: @call_request.provider_name || @call_request.business&.business_name %>
   </div>
 
   <div>
@@ -60,5 +84,8 @@
 
   <%= form.submit "Confirm" %>
 <% end %>
+<% end %>
 
-<%= button_to "Cancel", cancel_call_request_path(@call_request), method: :patch %>
+<% unless @call_request.finished? %>
+  <%= button_to "Cancel", cancel_call_request_path(@call_request), method: :patch %>
+<% end %>

@@ -21,7 +21,8 @@ module DialDelegate
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # Call times and scheduling slots are shown in New York time.
+    config.time_zone = "America/New_York"
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Seconds between lines of a simulated call, so a live transcript can be followed.

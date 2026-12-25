@@ -14,6 +14,11 @@ demo_user.call("Ada", role: "admin")
 demo_user.call("Eli", role: "employee")
 demo_user.call("Fay")
 pro = demo_user.call("Pat", tier: "pro")
+# It has no Stripe id, so Cancel and Resume change only this row.
+Subscription.find_or_create_by!(user: pro) do |subscription|
+  subscription.assign_attributes(plan_tier: "pro", status: "active", price: Plan.find("pro").price,
+                                 renewal_date: 1.month.from_now.to_date)
+end
 UpdatePreference.find_or_create_by!(user: pro) do |preference|
   preference.assign_attributes(completed_calls: true, failed_calls: true, recap_frequency: "weekly")
 end

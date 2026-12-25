@@ -1,8 +1,11 @@
 <h1>Home</h1>
 <% if current_user %>
     <p><%= current_user.email %></p>
+    <p>Describe a customer service problem, pick the company, and check the details. The agent then makes the call and reports back.</p>
+    <p><%= link_to "Start a call request", new_call_request_path, class: "button" %></p>
     <%= link_to "Edit account", edit_account_path %>
 <% else %>
-    <%= link_to "Sign in", new_session_path %>
-    <%= link_to "Sign up", new_user_path %>
+    <p>Hand your customer service calls to an agent. You describe the problem and approve the details. The agent makes the call, tries again if nobody answers, and gives you the transcript.</p>
+    <%= link_to "Sign in", new_session_path, class: "button" %>
+    <%= link_to "Sign up", new_user_path, class: "button" %>
 <% end %>
