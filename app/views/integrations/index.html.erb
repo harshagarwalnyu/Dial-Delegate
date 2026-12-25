@@ -3,8 +3,7 @@
 <% pro = current_user.pro? %>
 <% unless pro %>
   <p>Integrations are a Pro feature</p>
-  <%# shortcut: links home until feature 9 adds the subscription page, then point it there %>
-  <%= link_to "Upgrade to Pro", root_path %>
+  <%= link_to "Upgrade to Pro", subscription_path %>
 <% end %>
 
 <%# Free users still see what they connected while on Pro, so they can disconnect it. %>

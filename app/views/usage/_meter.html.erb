@@ -1,8 +1,10 @@
 <section>
   <h2><%= meter.unit.capitalize %></h2>
-  <div data-usage-meter="<%= meter.key %>" role="progressbar"
+  <div class="meter-track">
+  <div data-usage-meter="<%= meter.key %>" role="progressbar" aria-label="<%= meter.unit.capitalize %> used"
        aria-valuenow="<%= meter.percent_used %>" aria-valuemin="0" aria-valuemax="100"
        style="width: <%= meter.percent_used %>%">
+  </div>
   </div>
   <p><%= meter.used %> of <%= meter.limit %> <%= meter.unit %> used</p>
   <p><%= pluralize(meter.remaining, meter.singular_unit) %> remaining</p>

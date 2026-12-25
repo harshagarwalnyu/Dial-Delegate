@@ -9,7 +9,7 @@
        data-cable-module="<%= asset_path("actioncable.esm.js") %>">
     <% if @call.end_time.present? %>
       <p>Call ended</p>
-      <p><%= @transcript&.full_text %></p>
+      <p class="full-transcript"><%= @transcript&.full_text %></p>
     <% else %>
       <% segments = @transcript&.timestamped_segments.to_a %>
       <% if segments.empty? %>

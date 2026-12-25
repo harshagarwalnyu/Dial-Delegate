@@ -10,7 +10,7 @@
 
 def call_attempt(start_time, task)
   call_request = CallRequest.find_by!(task_description: task)
-  Call.find_by!(call_request_id: call_request.id, start_time: start_time)
+  Call.find_by!(call_request_id: call_request.id, start_time: Time.zone.parse(start_time))
 end
 
 Given('the call request {string} has the outcome summary {string}') do |task, summary|

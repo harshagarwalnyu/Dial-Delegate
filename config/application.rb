@@ -21,8 +21,12 @@ module DialDelegate
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # Call times and scheduling slots are shown in New York time.
+    config.time_zone = "America/New_York"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Seconds between lines of a simulated call, so a live transcript can be followed.
+    config.x.call_line_delay = ENV.fetch("CALL_LINE_DELAY", Rails.env.test? ? 0 : 1.5).to_f
 
     # Active Record encryption keys for local runs and CI only. They are not secret;
     # production must load its own keys (generate them with bin/rails db:encryption:init).

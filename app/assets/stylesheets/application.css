@@ -1,10 +1,145 @@
-/*
- * This is a manifest file that'll be compiled into application.css.
- *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
- */
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #1b2430;
+  --muted: #556070;
+  --border: #d5dae1;
+  --field-border: #7d8896;
+  --accent: #0b6b5c;
+  --accent-text: #ffffff;
+  --accent-soft: #e2f1ee;
+  --good: #1b6e3c;
+  --good-soft: #e3f3e8;
+  --bad: #a92b2b;
+  --bad-soft: #fbe9e9;
+  --wait: #7a5200;
+  --wait-soft: #fbf0d9;
+  --radius: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11161d;
+    --surface: #1a212b;
+    --text: #e6eaf0;
+    --muted: #a3aebc;
+    --border: #2f3947;
+    --field-border: #738092;
+    --accent: #5fcab6;
+    --accent-text: #07231e;
+    --accent-soft: #173a35;
+    --good: #7fd6a0;
+    --good-soft: #17352a;
+    --bad: #ff9c9c;
+    --bad-soft: #43211f;
+    --wait: #f1c56c;
+    --wait-soft: #3b2f16;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow-wrap: break-word;
+}
+
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 1.25rem; }
+h2 { font-size: 1.15rem; margin: 1.75rem 0 .5rem; }
+h3 { font-size: 1rem; margin: 0 0 .25rem; }
+p { margin: 0 0 .75rem; }
+ul { padding-left: 1.25rem; }
+
+.skip-link { position: absolute; left: -999px; }
+.skip-link:focus { left: 1rem; top: 1rem; background: var(--surface); padding: .5rem 1rem; z-index: 1; }
+
+/* Header and navigation */
+.site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
+.site-header > div {
+  max-width: 68rem; margin: 0 auto; padding: .75rem 1rem;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem;
+}
+.brand { font-weight: 700; font-size: 1.1rem; color: var(--text); text-decoration: none; }
+.site-nav { display: flex; flex-wrap: wrap; gap: .25rem; flex: 1; }
+.site-nav a { padding: .3rem .6rem; border-radius: var(--radius); color: var(--muted); text-decoration: none; }
+.site-nav a:hover { color: var(--text); background: var(--bg); }
+.site-nav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.site-header form { margin: 0; padding: 0; border: 0; background: none; }
+
+main { max-width: 68rem; margin: 0 auto; padding: 1.75rem 1rem 4rem; }
+
+/* Cards */
+form, section, article, .call_request, .business-result, .provider, [data-plan], [data-live-transcript] {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin: 0 0 1rem;
+}
+section > :first-child, article > :first-child, .business-result > :first-child, .provider > :first-child { margin-top: 0; }
+main > form { max-width: 40rem; }
+:is(section, .business-result) form, [data-payment-failed] form { border: 0; padding: 0; margin: .75rem 0 0; }
+.call_request > :last-child, .provider > :last-child { margin-bottom: 0; }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 1rem; }
+[data-plan] { margin: 0; background: var(--bg); }
+
+/* Forms and buttons */
+label { display: block; font-weight: 600; margin: .75rem 0 .25rem; }
+form > :first-child label, form > input[type="hidden"] + label { margin-top: 0; }
+input:not([type="submit"], [type="checkbox"], [type="radio"], [type="hidden"]), select, textarea {
+  width: 100%; padding: .55rem .7rem; font: inherit; color: var(--text);
+  background: var(--bg); border: 1px solid var(--field-border); border-radius: var(--radius);
+}
+textarea { min-height: 6rem; }
+input[type="checkbox"], input[type="radio"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); vertical-align: middle; }
+input[type="checkbox"] + label { display: inline; font-weight: 400; margin-left: .35rem; }
+
+button, input[type="submit"], .button {
+  display: inline-block; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
+  padding: .5rem 1rem; margin-top: 1rem; border-radius: var(--radius);
+  color: var(--accent-text); background: var(--accent); border: 1px solid var(--accent);
+}
+button:hover, input[type="submit"]:hover, .button:hover { filter: brightness(1.1); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+
+/* button_to makes one-button forms: no card, quiet button */
+form.button_to { display: inline-block; background: none; border: 0; padding: 0; margin: 0 .5rem 1rem 0; }
+form.button_to button { color: var(--text); background: var(--surface); border-color: var(--field-border); }
+.site-header form.button_to, td form.button_to { margin: 0; }
+.site-header form.button_to button, td form.button_to button { margin-top: 0; padding: .3rem .7rem; }
+
+/* Messages and status */
+.notice, .alert, .error, [role="alert"], [data-payment-failed] {
+  border-radius: var(--radius); padding: .7rem 1rem; margin-bottom: 1rem;
+}
+.notice { color: var(--good); background: var(--good-soft); }
+.alert, .error, [role="alert"], [data-payment-failed] { color: var(--bad); background: var(--bad-soft); }
+
+.status { display: inline-block; padding: .1rem .7rem; border-radius: 999px; font-size: .9rem; font-weight: 600; color: var(--muted); background: var(--bg); border: 1px solid var(--border); }
+.status-completed { color: var(--good); background: var(--good-soft); border-color: transparent; }
+.status-failed { color: var(--bad); background: var(--bad-soft); border-color: transparent; }
+.status-in-progress { color: var(--wait); background: var(--wait-soft); border-color: transparent; }
+
+.hint { color: var(--muted); }
+
+/* Tables scroll inside their own box on a phone */
+table { display: block; overflow-x: auto; border-collapse: collapse; margin-bottom: 1rem; }
+th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { color: var(--muted); font-size: .85rem; }
+
+pre { white-space: pre-wrap; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+
+/* Usage meter: the bar sets its own width inline */
+.meter-track { background: var(--bg); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-bottom: .75rem; }
+[data-usage-meter] { height: .7rem; background: var(--accent); }
+
+[data-transcript-segment] { background: var(--bg); border-radius: var(--radius); padding: .55rem .9rem; margin-bottom: .5rem; }
+[data-transcript-waiting] { color: var(--muted); }
+.full-transcript { white-space: pre-line; }

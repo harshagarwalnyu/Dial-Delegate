@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <title><%= content_for(:title) || "Dial Delegate" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -19,12 +19,29 @@
   </head>
 
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div>
+        <%= link_to "Dial Delegate", root_path, class: "brand" %>
+        <% if current_user %>
+          <nav class="site-nav" aria-label="Main">
+            <% nav_links.each do |label, path| %>
+              <%= link_to label, path, "aria-current": ("page" if current_page?(path)) %>
+            <% end %>
+          </nav>
+          <%= button_to "Sign out", session_path, method: :delete %>
+        <% end %>
+      </div>
+    </header>
+
+    <main id="main">
     <% flash.each do |type, msg| %>
-      <div class="<%= type %>">
+      <div class="<%= type %>" role="status">
         <%= msg %>
       </div>
     <% end %>
 
     <%= yield %>
+    </main>
   </body>
 </html>

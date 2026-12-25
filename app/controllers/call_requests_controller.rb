@@ -20,9 +20,14 @@ class CallRequestsController < ApplicationController
 
   def create
     @call_request = current_user.call_requests.new(call_request_params)
-    return render_usage_limit_reached unless usage_limiter.allowed?
+    # Lock the user so two requests sent at once cannot both pass the limit check.
+    saved = current_user.with_lock do
+      return render_usage_limit_reached unless usage_limiter.allowed?
 
-    if save_and_record_usage
+      save_and_record_usage
+    end
+
+    if saved
       redirect_to @call_request, notice: "Call request created successfully"
     else
       render :new, status: :unprocessable_content
@@ -44,10 +49,14 @@ class CallRequestsController < ApplicationController
     if @call_request.status == "cancelled"
       return redirect_to call_requests_path, alert: "This call request was cancelled and can't be confirmed"
     end
+    if @call_request.call_started? || @call_request.finished?
+      return redirect_to @call_request, alert: "The agent has already started on this call request"
+    end
 
     @call_request.assign_attributes(call_request_params) if params.key?(:call_request)
     @call_request.confirmed_at = Time.current
     if @call_request.save(context: :confirmation)
+      StartCallJob.perform_later(@call_request)
       redirect_to @call_request, notice: "Call request confirmed successfully"
     else
       render :show, status: :unprocessable_content
@@ -55,6 +64,10 @@ class CallRequestsController < ApplicationController
   end
 
   def cancel
+    if @call_request.status.in?(%w[completed failed])
+      return redirect_to @call_request, alert: "This call request is already finished"
+    end
+
     @call_request.update!(status: "cancelled")
     redirect_to call_requests_path, notice: "Call request cancelled successfully"
   end
