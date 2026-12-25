@@ -53,6 +53,5 @@ Rails.application.routes.draw do
   get "/service_finder", to: "service_finder#index"
   post "/service_finder/select", to: "service_finder#select"
   patch "/service_finder/confirm", to: "service_finder#confirm"
-  get "/service_finder/cancel", to: "service_finder#cancel"
   patch "/service_finder/cancel", to: "service_finder#cancel"
 end

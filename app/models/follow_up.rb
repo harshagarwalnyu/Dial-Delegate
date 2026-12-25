@@ -37,7 +37,8 @@ class FollowUp < ApplicationRecord
       claimed = where(id: follow_up.id, status: "scheduled").update_all(status: "placed", updated_at: now)
       next unless claimed == 1
 
-      follow_up.call_request.calls.create!(start_time: now)
+      call = follow_up.call_request.calls.create!(start_time: now)
+      RunCallJob.perform_later(call)
     end
   end
 end
