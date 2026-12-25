@@ -7,7 +7,7 @@ on:
 
 jobs:
   lint:
-    runs-on: runs-on=${{ github.run_id }}/runner=2cpu-linux-x64/env=testing/family=c7
+    runs-on: ubuntu-latest
     env:
       RUBOCOP_CACHE_ROOT: tmp/rubocop
     steps:
@@ -32,9 +32,14 @@ jobs:
       - name: Lint code for consistent style
         run: bin/rubocop -f github
 
+      - name: Scan for security problems
+        run: |
+          bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error
+          bin/bundler-audit
+
   rspec:
     needs: lint
-    runs-on: runs-on=${{ github.run_id }}/runner=2cpu-linux-x64/env=testing/family=c7
+    runs-on: ubuntu-latest
 
     steps:
       - name: Install packages
@@ -53,9 +58,14 @@ jobs:
           RAILS_ENV: test
         run: bin/rails db:test:prepare && bundle exec rspec
 
+      - name: Load the demo data
+        env:
+          RAILS_ENV: test
+        run: bin/rails db:seed:replant
+
   cucumber:
     needs: rspec
-    runs-on: runs-on=${{ github.run_id }}/runner=2cpu-linux-x64/env=testing/family=c7
+    runs-on: ubuntu-latest
 
     env:
       RAILS_ENV: test
