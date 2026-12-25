@@ -1,0 +1,27 @@
+<h1>Live transcript</h1>
+
+<% unless @pro_access %>
+  <p>Live transcript is a Pro feature.</p>
+  <%= link_to "Upgrade to Pro", "/subscription" %>
+<% else %>
+  <div data-live-transcript
+       data-call-id="<%= @call.id %>"
+       data-cable-module="<%= asset_path("actioncable.esm.js") %>">
+    <% if @call.end_time.present? %>
+      <p>Call ended</p>
+      <p><%= @transcript&.full_text %></p>
+    <% else %>
+      <% segments = @transcript&.timestamped_segments.to_a %>
+      <% if segments.empty? %>
+        <p data-transcript-waiting>Waiting for speech</p>
+      <% end %>
+      <% segments.each do |segment| %>
+        <p data-transcript-segment data-sequence="<%= segment.fetch("sequence") %>"><%= segment.fetch("speaker_label") %>: <%= segment.fetch("text") %></p>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @pro_access && @call.end_time.nil? %>
+  <%= javascript_include_tag "live_transcript", type: "module" %>
+<% end %>

@@ -1,0 +1,29 @@
+<h1>Call Review Queue</h1>
+
+<% if @calls.any? %>
+  <table id="review-queue">
+    <thead>
+      <tr><th>Business</th><th>Outcome</th><th>Dispute</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% @calls.each do |call| %>
+        <tr>
+          <td><%= call.business_contact&.business_name %></td>
+          <td><%= call.outcome_status %></td>
+          <td><%= call.call_dispute&.status %></td>
+          <td><%= link_to "Review", call_review_path(call) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No calls need review</p>
+<% end %>
+
+<% if @page > 1 %>
+  <%= link_to "Previous page", call_reviews_path(page: @page - 1) %>
+<% end %>
+
+<% if @next_page %>
+  <%= link_to "Next page", call_reviews_path(page: @page + 1) %>
+<% end %>

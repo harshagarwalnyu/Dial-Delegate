@@ -1,0 +1,28 @@
+<h1><%= @user.full_name %></h1>
+<p><%= @user.email %> · <%= @user.role.capitalize %> · <%= @user.status.capitalize %></p>
+
+<% @user.errors.full_messages.each do |message| %>
+  <p class="error"><%= message %></p>
+<% end %>
+
+<%= form_with model: @user, url: admin_user_path(@user), method: :patch do |form| %>
+  <%= form.label :role, "Role" %>
+  <%= form.select :role, User::ROLES.map { |role| [ role.capitalize, role ] } %>
+  <%= form.submit "Update Role" %>
+<% end %>
+
+<% unless @user == current_user %>
+  <% if @user.suspended? %>
+    <%= button_to "Reactivate", reactivate_admin_user_path(@user), method: :patch %>
+  <% else %>
+    <%= button_to "Suspend", suspend_admin_user_path(@user), method: :patch %>
+  <% end %>
+
+  <%= form_with url: admin_user_path(@user), method: :delete do |form| %>
+    <%= form.label :confirm_email, "Type the account email to confirm" %>
+    <%= form.text_field :confirm_email %>
+    <%= form.submit "Delete Account" %>
+  <% end %>
+<% end %>
+
+<%= link_to "Back to users", admin_users_path %>

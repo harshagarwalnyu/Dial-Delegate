@@ -1,0 +1,27 @@
+<% if business_contact.errors.any? %>
+  <ul>
+    <% business_contact.errors.full_messages.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<%= form_with model: [ :staff, business_contact ] do |form| %>
+  <div>
+    <%= form.label :business_name, "Business name" %>
+    <%= form.text_field :business_name %>
+  </div>
+  <div>
+    <%= form.label :phone_number, "Phone number" %>
+    <%= form.telephone_field :phone_number, value: business_contact.formatted_phone_number %>
+  </div>
+  <div>
+    <%= form.label :category, "Category" %>
+    <%= form.text_field :category %>
+  </div>
+  <div>
+    <%= form.label :location, "Location" %>
+    <%= form.text_field :location %>
+  </div>
+  <%= form.submit business_contact.persisted? ? "Update Business" : "Create Business" %>
+<% end %>

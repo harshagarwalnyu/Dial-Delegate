@@ -1,0 +1,12 @@
+<h1>Available Providers</h1>
+
+<% if @business_contacts.empty? %>
+  <p>No eligible provider is currently available.</p>
+<% else %>
+  <% @business_contacts.each do |contact| %>
+    <div>
+      <h2><%= contact.business_name %></h2>
+      <p><%= contact.phone_number %></p>
+    </div>
+  <% end %>
+<% end %>

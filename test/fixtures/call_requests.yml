@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user_id: 1
+  task_description: MyText
+  business_id: 1
+  status: MyString
+  priority: MyString
+  scheduled_time: 2026-09-30 10:20:27
+
+two:
+  user_id: 1
+  task_description: MyText
+  business_id: 1
+  status: MyString
+  priority: MyString
+  scheduled_time: 2026-09-30 10:20:27

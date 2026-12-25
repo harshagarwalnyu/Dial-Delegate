@@ -1,0 +1,76 @@
+<h1>Service Finder</h1>
+
+<%= form_with url: service_finder_path, method: :get do |form| %>
+  <div>
+    <%= form.label :company, "Company or service" %>
+    <%= form.text_field :company, value: @company %>
+  </div>
+
+  <div>
+    <%= form.label :location, "Location" %>
+    <%= form.text_field :location, value: @location %>
+  </div>
+
+  <%= hidden_field_tag :call_request_id, @call_request.id if @call_request %>
+  <%= form.submit "Search" %>
+<% end %>
+
+<% if @search_error.present? %>
+  <p><%= @search_error %></p>
+<% end %>
+
+<% if @selection_error.present? %>
+  <p><%= @selection_error %></p>
+<% end %>
+
+<% if @no_results %>
+  <p>No matching businesses found. You can revise your search.</p>
+<% end %>
+
+<% @businesses.each do |business| %>
+  <div class="business-result">
+    <h2><%= business.business_name %></h2>
+    <p><%= business.location %></p>
+
+    <% if business.phone_number.present? %>
+      <p><%= business.phone_number %></p>
+
+      <%= form_with url: service_finder_select_path, method: :post do |form| %>
+        <%= form.hidden_field :business_id, value: business.id %>
+        <%= form.hidden_field :call_request_id, value: @call_request&.id %>
+        <%= form.hidden_field :company, value: @company %>
+        <%= form.hidden_field :location, value: @location %>
+        <%= button_tag "Select", type: "submit" %>
+        <% end %>
+    <% else %>
+      <p>Phone number unavailable</p>
+      <button type="button" disabled>Select</button>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @call_request&.business.present? %>
+  <section>
+    <h2>Selected business</h2>
+    <p><%= @call_request.business.business_name %></p>
+    <p><%= @call_request.business.location %></p>
+    <% if @call_request.business.phone_number.present? %>
+      <p><%= @call_request.business.phone_number %></p>
+    <% else %>
+      <p>Phone number unavailable</p>
+    <% end %>
+
+    <%= form_with url: service_finder_confirm_path, method: :patch do |form| %>
+      <%= form.hidden_field :call_request_id, value: @call_request&.id %>
+      <%= form.submit "Confirm" %>
+    <% end %>
+
+    <%= form_with url: service_finder_cancel_path, method: :patch do |form| %>
+      <%= form.hidden_field :call_request_id, value: @call_request&.id %>
+      <%= form.submit "Cancel" %>
+    <% end %>
+  </section>
+<% end %>
+
+<%= link_to "Back to results",
+            service_finder_path(company: @company, location: @location, call_request_id: @call_request&.id) %>

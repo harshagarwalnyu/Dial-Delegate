@@ -1,0 +1,33 @@
+<h1>Call Requests</h1>
+
+<%= form_with url: call_requests_path, method: :get do |form| %>
+  <%= form.label :q, "Search" %>
+  <%= form.text_field :q, value: params[:q] %>
+  <%= form.submit "Search", name: nil %>
+<% end %>
+
+<% if @call_requests.empty? %>
+  <% if params[:q].present? %>
+    <p>No call requests match</p>
+  <% else %>
+    <p>You have no call requests</p>
+  <% end %>
+<% end %>
+
+<% @call_requests.each do |request| %>
+  <div class="call_request">
+    <p><%= request.task_description %></p>
+    <p>Status: <%= request.status_label %></p>
+
+    <%= link_to "View",
+        call_request_path(request) %>
+  </div>
+<% end %>
+
+<% if @page > 1 %>
+  <%= link_to "Previous page", call_requests_path(page: @page - 1, q: params[:q]) %>
+<% end %>
+
+<% if @next_page %>
+  <%= link_to "Next page", call_requests_path(page: @page + 1, q: params[:q]) %>
+<% end %>

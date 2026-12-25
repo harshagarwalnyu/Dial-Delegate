@@ -1,0 +1,11 @@
+<% if subscription.nil? %>
+  <%= form_with url: subscription_checkout_path, method: :post do |form| %>
+    <%= form.label :promotion_code, "Discount code" %>
+    <%= form.text_field :promotion_code %>
+    <%= form.submit "Upgrade to Pro" %>
+  <% end %>
+<% elsif subscription.cancel_at_period_end %>
+  <%= button_to "Resume Pro", resume_subscription_path %>
+<% else %>
+  <%= button_to "Cancel Subscription", subscription_path, method: :delete %>
+<% end %>

@@ -1,0 +1,15 @@
+# Subscription tiers (spec 2.7). Prices are in US dollars per month.
+shared:
+  free:
+    price: "0.00"
+    monthly_call_requests: 5
+    monthly_call_minutes: 30
+    features: []
+  pro:
+    price: "15.00"
+    monthly_call_requests: 100
+    monthly_call_minutes: 600
+    features:
+      - live_transcription
+      - follow_ups
+      - calendar_sync

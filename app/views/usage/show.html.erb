@@ -1,0 +1,26 @@
+<h1>Usage</h1>
+
+<p>Billing period: <%= long_date(@summary.period.starts_on) %> to <%= long_date(@summary.period.ends_on) %></p>
+<p>Usage resets on <%= long_date(@summary.period.resets_on) %></p>
+
+<%= render partial: "meter", collection: @summary.meters %>
+
+<h2>Calls this billing period</h2>
+<% if @summary.calls_placed? %>
+  <table data-usage-breakdown>
+    <thead>
+      <tr><th>Business</th><th>Date</th><th>Minutes used</th></tr>
+    </thead>
+    <tbody>
+      <% @summary.breakdown.each do |row| %>
+        <tr>
+          <td><%= row.business_name %></td>
+          <td><%= long_date(row.date) %></td>
+          <td><%= row.minutes %> min</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>You have not placed any calls this billing period.</p>
+<% end %>

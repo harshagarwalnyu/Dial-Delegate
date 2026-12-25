@@ -1,0 +1,16 @@
+<section>
+  <h2><%= meter.unit.capitalize %></h2>
+  <div data-usage-meter="<%= meter.key %>" role="progressbar"
+       aria-valuenow="<%= meter.percent_used %>" aria-valuemin="0" aria-valuemax="100"
+       style="width: <%= meter.percent_used %>%">
+  </div>
+  <p><%= meter.used %> of <%= meter.limit %> <%= meter.unit %> used</p>
+  <p><%= pluralize(meter.remaining, meter.singular_unit) %> remaining</p>
+
+  <% if meter.at_limit? %>
+    <p>You have reached your monthly <%= meter.singular_unit %> limit</p>
+    <%= link_to "Upgrade to Pro", subscription_path if current_user.plan.free? %>
+  <% elsif meter.near_limit? %>
+    <p>You have used <%= meter.percent_used %>% of your monthly <%= meter.unit %></p>
+  <% end %>
+</section>

@@ -1,0 +1,50 @@
+<h1>Call to <%= @call.business_contact&.business_name %></h1>
+<p>Outcome: <%= @call.outcome_status %></p>
+
+<h2>Transcript</h2>
+<% if @call.transcript.present? %>
+  <pre><%= @call.transcript %></pre>
+<% else %>
+  <p>No transcript available</p>
+<% end %>
+
+<h2>Mistake flags</h2>
+<ul id="call-flags">
+  <% @call.call_flags.includes(:flagged_by).each do |flag| %>
+    <li>
+      <strong><%= flag.category %></strong> by <%= flag.flagged_by.full_name %>
+      <% if flag.note.present? %><p><%= flag.note %></p><% end %>
+    </li>
+  <% end %>
+</ul>
+
+<%= form_with model: @call_flag, url: call_review_call_flags_path(@call) do |form| %>
+  <% @call_flag.errors.full_messages.each do |message| %>
+    <p class="error"><%= message %></p>
+  <% end %>
+  <%= form.label :category, "Mistake category" %>
+  <%= form.select :category, CallFlag::CATEGORIES, include_blank: true %>
+  <%= form.label :note, "Note" %>
+  <%= form.text_area :note %>
+  <%= form.submit "Flag Mistake" %>
+<% end %>
+
+<% if (dispute = @call.call_dispute) %>
+  <h2>Dispute</h2>
+  <p><%= dispute.reason %></p>
+  <% if dispute.status_in_database == "resolved" %>
+    <p>Resolved by <%= dispute.resolved_by&.full_name || "a deleted account" %>: <%= dispute.resolution_note %></p>
+  <% else %>
+    <%= form_with model: dispute, url: call_review_call_dispute_path(@call), method: :patch do |form| %>
+      <% dispute.errors.full_messages.each do |message| %>
+        <p class="error"><%= message %></p>
+      <% end %>
+      <%= form.hidden_field :lock_version %>
+      <%= form.label :resolution_note, "Resolution note" %>
+      <%= form.text_area :resolution_note %>
+      <%= form.submit "Resolve Dispute" %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<%= link_to "Back to the queue", call_reviews_path %>

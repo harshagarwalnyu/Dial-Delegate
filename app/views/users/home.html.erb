@@ -1,0 +1,8 @@
+<h1>Home</h1>
+<% if current_user %>
+    <p><%= current_user.email %></p>
+    <%= link_to "Edit account", edit_account_path %>
+<% else %>
+    <%= link_to "Sign in", new_session_path %>
+    <%= link_to "Sign up", new_user_path %>
+<% end %>

@@ -1,0 +1,43 @@
+<h1>New Call Request</h1>
+
+<% if @business_contacts.empty? %>
+  <p>No eligible provider is currently available.</p>
+<% end %>
+
+<%= form_with model: @call_request do |form| %>
+  <div>
+    <%= form.label :task_description, "Task description" %>
+    <%= form.text_area :task_description %>
+  </div>
+
+  <% unless @business_contacts.empty? %>
+    <% provider_counts = @business_contacts.group_by(&:business_name) %>
+
+    <% provider_options = @business_contacts.map do |contact|
+      label = contact.business_name
+
+      if provider_counts[contact.business_name].size > 1
+        label = "#{contact.business_name} - #{contact.formatted_phone_number}"
+      end
+
+      [label, contact.id]
+    end %>
+
+    <div>
+      <%= form.label :business_id, "Subscription provider" %>
+      <%= form.select :business_id,
+          options_for_select(provider_options, @call_request.business_id),
+          include_blank: "Select a provider" %>
+    </div>
+  <% end %>
+
+  <%= form.submit "Submit Task" %>
+<% end %>
+
+<% if @call_request.errors.any? %>
+  <div>
+    <% @call_request.errors.full_messages.each do |message| %>
+      <p><%= message %></p>
+    <% end %>
+  </div>
+<% end %>

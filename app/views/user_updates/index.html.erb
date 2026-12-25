@@ -1,0 +1,14 @@
+<h1>My Updates</h1>
+
+<% @updates.each do |update| %>
+  <article data-call-update>
+    <h2><%= update.title %></h2>
+    <% if update.body.present? %>
+      <ul>
+        <% update.body.each_line(chomp: true) do |title| %>
+          <li><%= title %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </article>
+<% end %>

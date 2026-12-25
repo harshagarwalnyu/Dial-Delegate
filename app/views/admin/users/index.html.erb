@@ -1,0 +1,28 @@
+<h1>User Management</h1>
+
+<%= form_with url: admin_users_path, method: :get do |form| %>
+  <%= form.label :q, "Search" %>
+  <%= form.search_field :q, value: params[:q] %>
+  <%= form.submit "Search" %>
+<% end %>
+
+<% if @users.any? %>
+  <table id="users-table">
+    <thead>
+      <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <%= render @users %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No users match</p>
+<% end %>
+
+<% if @page > 1 %>
+  <%= link_to "Previous page", admin_users_path(page: @page - 1, q: params[:q].presence) %>
+<% end %>
+
+<% if @next_page %>
+  <%= link_to "Next page", admin_users_path(page: @page + 1, q: params[:q].presence) %>
+<% end %>

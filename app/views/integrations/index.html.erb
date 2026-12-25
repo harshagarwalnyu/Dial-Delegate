@@ -1,0 +1,32 @@
+<h1>Integrations</h1>
+
+<% pro = current_user.pro? %>
+<% unless pro %>
+  <p>Integrations are a Pro feature</p>
+  <%# shortcut: links home until feature 9 adds the subscription page, then point it there %>
+  <%= link_to "Upgrade to Pro", root_path %>
+<% end %>
+
+<%# Free users still see what they connected while on Pro, so they can disconnect it. %>
+<% Integration::NAMES.each do |provider, name| %>
+  <% integration = @integrations[provider] %>
+  <% next unless pro || integration %>
+  <section data-integration="<%= name %>">
+    <h2><%= name %></h2>
+    <% if integration %>
+      <p><%= integration.status.humanize %></p>
+      <p><%= integration.account_email %></p>
+      <% if provider == "email" %><p>Read-only access</p><% end %>
+    <% else %>
+      <p>Not connected</p>
+    <% end %>
+    <% if pro %>
+      <%# Connect stays available while connected, to switch to a different Google account. %>
+      <% verb = integration&.status == "reconnect_needed" ? "Reconnect" : "Connect" %>
+      <%= button_to "#{verb} #{name}", "/auth/#{Integration::STRATEGIES.fetch(provider)}", data: { turbo: false } %>
+    <% end %>
+    <% if integration %>
+      <%= button_to "Disconnect #{name}", integration_path(integration), method: :delete %>
+    <% end %>
+  </section>
+<% end %>

@@ -1,0 +1,8 @@
+<h1>Edit <%= @business_contact.business_name_was %></h1>
+
+<%= render "form", business_contact: @business_contact %>
+
+<p>Average hold time: <%= hold_time(@business_contact) || "No calls yet" %></p>
+<p>Last called: <%= last_called_on(@business_contact) || "Never" %></p>
+
+<%= link_to "Back to the directory", staff_business_contacts_path %>

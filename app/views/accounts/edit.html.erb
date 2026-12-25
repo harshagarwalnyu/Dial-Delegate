@@ -1,0 +1,29 @@
+<h1>Your account</h1>
+<p><%= @user.email %></p>
+
+<% if @user.errors.any? %>
+    <ul>
+        <% @user.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+        <% end %>
+    </ul>
+    <% end %>
+
+    <%= form_with model: @user, url: account_path, method: :patch do |form| %>
+    <div>
+        <%= form.label :first_name, "First name" %>
+        <%= form.text_field :first_name %>
+    </div>
+
+    <div>
+        <%= form.label :last_name, "Last name" %>
+        <%= form.text_field :last_name %>
+    </div>
+
+    <div>
+        <%= form.label :email, "Email" %>
+        <%= form.email_field :email %>
+    </div>
+
+    <%= form.submit "Update" %>
+<% end %>

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Fails if any Cucumber step is undefined or matches more than one step definition.
+#
+# `cucumber --dry-run --strict` alone is not enough: during a dry run every step
+# after the first is "skipped", and a scenario whose first non-passing step is
+# skipped counts as skipped. So an undefined or ambiguous step later in a scenario
+# (for example after the shared sign-in step) still exits 0. This script reads the
+# step summary instead.
+set -euo pipefail
+
+log="$(mktemp)"
+trap 'rm -f "$log"' EXIT
+
+# --no-profile: the default profile skips @wip scenarios, but their steps still
+# need exactly one definition, so check every scenario.
+# Exit status is ignored here on purpose; the summary below decides pass/fail.
+bundle exec cucumber --no-profile --dry-run --strict --no-color --publish-quiet --format progress "$@" | tee "$log" || true
+
+# "64 steps (3 ambiguous, 61 skipped)", or just "0 steps" when there are no features.
+summary="$(grep -E '^[0-9]+ steps?( \(|$)' "$log" | tail -n 1 || true)"
+if [ -z "$summary" ]; then
+  echo "::error::Could not find the Cucumber step summary; the dry run probably crashed (see output above)."
+  exit 1
+fi
+
+if echo "$summary" | grep -qE 'undefined|ambiguous'; then
+  echo "::error::Cucumber steps must each have exactly one definition. Summary: $summary"
+  exit 1
+fi
+
+echo "All Cucumber steps have exactly one definition. Summary: $summary"

@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+jobs:
+  lint:
+    runs-on: runs-on=${{ github.run_id }}/runner=2cpu-linux-x64/env=testing/family=c7
+    env:
+      RUBOCOP_CACHE_ROOT: tmp/rubocop
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Prepare RuboCop cache
+        uses: actions/cache@v4
+        env:
+          DEPENDENCIES_HASH: ${{ hashFiles('.ruby-version', '**/.rubocop.yml', '**/.rubocop_todo.yml', 'Gemfile.lock') }}
+        with:
+          path: ${{ env.RUBOCOP_CACHE_ROOT }}
+          key: rubocop-${{ runner.os }}-${{ env.DEPENDENCIES_HASH }}-${{ github.ref_name == github.event.repository.default_branch && github.run_id || 'default' }}
+          restore-keys: |
+            rubocop-${{ runner.os }}-${{ env.DEPENDENCIES_HASH }}-
+
+      - name: Lint code for consistent style
+        run: bin/rubocop -f github
+
+  rspec:
+    needs: lint
+    runs-on: runs-on=${{ github.run_id }}/runner=2cpu-linux-x64/env=testing/family=c7
+
+    steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Run RSpec
+        env:
+          RAILS_ENV: test
+        run: bin/rails db:test:prepare && bundle exec rspec
+
+  cucumber:
+    needs: rspec
+    runs-on: runs-on=${{ github.run_id }}/runner=2cpu-linux-x64/env=testing/family=c7
+
+    env:
+      RAILS_ENV: test
+      CUCUMBER_PUBLISH_QUIET: "true"
+
+    steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Prepare database
+        run: bin/rails db:test:prepare
+
+      # Default profile in config/cucumber.yml: --strict --tags 'not @wip'
+      - name: Built scenarios must pass
+        run: bundle exec cucumber
+
+      # --wip fails if any @wip scenario passes: remove the tag once a scenario is implemented.
+      # --no-profile skips the default profile, whose --strict cannot be combined with --wip.
+      - name: "@wip scenarios must not pass yet"
+        run: bundle exec cucumber --no-profile --tags @wip --wip --format progress

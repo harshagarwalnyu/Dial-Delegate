@@ -1,0 +1,21 @@
+<h1>Schedule call</h1>
+<% if @call_request.status == "cancelled" %>
+  <p>This request was cancelled.</p>
+<% elsif @call_request.scheduled_time.present? %>
+  <p>Already scheduled for <%= @call_request.scheduled_time.in_time_zone("America/New_York").strftime("%b %-d at %-I:%M %p") %>.</p>
+<% elsif !current_user.pro? %>
+  <%= link_to "Upgrade to Pro", integrations_path %>
+<% elsif @calendar_integration&.status != "connected" %>
+  <%= link_to "Connect calendar", integrations_path %>
+<% elsif !CallCalendarScheduling.booking_allowed?(@calendar_integration) %>
+  <%= link_to "Grant booking permission", integrations_path %>
+<% elsif @available_slot %>
+    <%= form_with url: book_schedule_call_request_path(@call_request), method: :post do %>
+    <%= hidden_field_tag :date, @available_slot.to_date.iso8601 %>
+    <label>
+      <%= radio_button_tag :starts_at, @available_slot.iso8601, false, required: true %>
+      <%= @available_slot.strftime("%-I:%M %p") %>
+    </label>
+    <%= submit_tag "Schedule call" %>
+  <% end %>
+<% end %>

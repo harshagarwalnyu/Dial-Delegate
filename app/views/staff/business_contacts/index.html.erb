@@ -1,0 +1,34 @@
+<h1>Business Directory</h1>
+
+<%= link_to "Add Business", new_staff_business_contact_path %>
+
+<table data-business-directory>
+  <thead>
+    <tr>
+      <th>Business</th>
+      <th>Phone number</th>
+      <th>Category</th>
+      <th>Location</th>
+      <th>Average hold time</th>
+      <th>Last called</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @business_contacts.each do |business| %>
+      <tr>
+        <td><%= business.business_name %></td>
+        <td><%= business.formatted_phone_number %></td>
+        <td><%= business.category %></td>
+        <td><%= business.location %></td>
+        <td><%= hold_time(business) %></td>
+        <td><%= last_called_on(business) %></td>
+        <td>
+          <%= link_to "Edit", edit_staff_business_contact_path(business) %>
+          <%= button_to "Delete", staff_business_contact_path(business), method: :delete,
+                                    form: { onsubmit: confirm_removal_of(business) } %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

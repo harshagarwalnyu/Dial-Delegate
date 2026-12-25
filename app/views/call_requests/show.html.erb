@@ -1,0 +1,64 @@
+<h1>Review Call Request</h1>
+
+<p><%= @call_request.task_description %></p>
+<p>Status: <%= @call_request.status_label %></p>
+<% if @call_request.scheduled_time.present? %>
+  <p>
+    Scheduled for
+    <%= @call_request.scheduled_time.in_time_zone("America/New_York").strftime("%b %-d at %-I:%M %p") %>
+  </p>
+<% end %>
+
+<% if @call_request.finished? %>
+  <p class="outcome_summary"><%= @call_request.outcome_summary %></p>
+<% end %>
+<h2>Call attempts</h2>
+<% if @call_request.calls.any? %>
+  <ul>
+    <% @call_request.calls.each do |call| %>
+      <li>
+        <% if call.end_time %>
+          <%= clock_time(call.start_time) %> - <%= clock_time(call.end_time) %>:
+          <%= call.outcome_status.humanize %>
+        <% else %>
+          <%= clock_time(call.start_time) %> - In progress
+        <% end %>
+        <%= link_to "View transcript", call_request_call_path(@call_request, call) %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p>No call attempts yet</p>
+<% end %>
+
+<%= form_with model: @call_request,
+    url: confirm_call_request_path(@call_request),
+    method: :patch do |form| %>
+
+  <div>
+    <%= form.label :interpreted_task, "Interpreted task" %>
+    <%= form.text_area :interpreted_task %>
+  </div>
+
+  <div>
+    <%= form.label :provider_name, "Subscription provider" %>
+    <%= form.text_field :provider_name %>
+  </div>
+
+  <div>
+    <%= form.label :subscription_details, "Subscription details" %>
+    <%= form.text_area :subscription_details %>
+  </div>
+
+  <% if @call_request.errors.any? %>
+    <ul>
+      <% @call_request.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= form.submit "Confirm" %>
+<% end %>
+
+<%= button_to "Cancel", cancel_call_request_path(@call_request), method: :patch %>

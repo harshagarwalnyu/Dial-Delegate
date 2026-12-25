@@ -1,0 +1,42 @@
+<h1>Subscription</h1>
+
+<% if @subscription&.past_due? %>
+  <div data-payment-failed>
+    <p>Your last payment failed. Update your card to keep your Pro plan.</p>
+    <%= button_to "Update Payment Method", billing_portal_subscription_path %>
+  </div>
+<% end %>
+
+<section data-current-plan="<%= @plan.tier %>">
+  <h2>Current plan: <%= @plan.name %></h2>
+  <p><%= monthly_price(@subscription&.price || @plan.price) %></p>
+  <ul>
+    <%= render "plan_limits", plan: @plan %>
+  </ul>
+
+  <% if @subscription %>
+    <p>Status: <%= @subscription.status.humanize %></p>
+    <p><%= @subscription.cancel_at_period_end ? "Ends on" : "Renews on" %> <%= long_date(@subscription.renewal_date) %></p>
+    <% if @subscription.discount_code.present? %>
+      <p>Discount <%= @subscription.discount_code %> applied</p>
+    <% end %>
+  <% end %>
+</section>
+
+<section>
+  <h2>Compare plans</h2>
+  <% @plans.each do |plan| %>
+    <div data-plan="<%= plan.tier %>">
+      <h3><%= plan.name %></h3>
+      <p><%= monthly_price(plan.price) %></p>
+      <ul>
+        <%= render "plan_limits", plan: plan %>
+        <% plan.features.each do |feature| %>
+          <li><%= feature_label(feature) %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</section>
+
+<%= render "plan_actions", subscription: @subscription %>

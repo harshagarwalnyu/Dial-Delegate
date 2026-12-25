@@ -1,0 +1,9 @@
+<h1>Transcript</h1>
+
+<% if @call.transcript.blank? %>
+  <p>No transcript available</p>
+<% else %>
+  <% @call.transcript.each_line do |line| %>
+    <p><%= line %></p>
+  <% end %>
+<% end %>

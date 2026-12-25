@@ -1,0 +1,22 @@
+<h1>Update preferences</h1>
+
+<% @preference.errors.full_messages.each do |message| %>
+  <p role="alert"><%= message %></p>
+<% end %>
+
+<%= form_with model: @preference, url: update_preferences_path, method: :patch do |form| %>
+  <div>
+    <%= form.label :recap_frequency, "Recap frequency" %>
+    <%= form.select :recap_frequency, [["Off", "off"], ["Weekly", "weekly"]] %>
+  </div>
+  <div>
+    <%= form.check_box :completed_calls %>
+    <%= form.label :completed_calls, "Completed calls" %>
+  </div>
+
+  <div>
+    <%= form.check_box :failed_calls %>
+    <%= form.label :failed_calls, "Failed calls" %>
+  </div>
+  <%= form.submit "Save preferences" %>
+<% end %>
