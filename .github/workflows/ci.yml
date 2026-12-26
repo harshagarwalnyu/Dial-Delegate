@@ -86,11 +86,11 @@ jobs:
       - name: Prepare database
         run: bin/rails db:test:prepare
 
-      # Default profile in config/cucumber.yml: --strict --tags 'not @wip'
+      # Default profile in config/cucumber.yml: --tags 'not @wip'. Undefined and pending steps fail.
       - name: Built scenarios must pass
         run: bundle exec cucumber
 
       # --wip fails if any @wip scenario passes: remove the tag once a scenario is implemented.
-      # --no-profile skips the default profile, whose --strict cannot be combined with --wip.
+      # --no-profile skips the default profile, which leaves @wip scenarios out.
       - name: "@wip scenarios must not pass yet"
         run: bundle exec cucumber --no-profile --tags @wip --wip --format progress
