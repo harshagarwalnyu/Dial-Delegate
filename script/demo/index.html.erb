@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Dial Delegate demo</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Click through Dial Delegate, a Rails app that hands customer service calls to an agent.">
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/<%= stylesheet %>">
+  </head>
+  <body>
+    <header class="site-header"><div><a class="brand" href="index.html">Dial Delegate</a></div></header>
+    <main id="main">
+      <h1>Hand your customer service calls to an agent</h1>
+      <p>Describe the problem and approve the details. The agent makes the call, tries again if nobody answers, shows the transcript while it talks, and tells you the result.</p>
+      <p><a class="button" href="pat/<%= request_file %>">Start the tour: cancel a subscription</a></p>
+      <p class="hint">Press <strong>Confirm</strong>, then <strong>Watch live</strong>.</p>
+
+      <h2>Or look around as</h2>
+      <ul>
+        <li><a href="pat/index.html">Pat</a>, a Pro user with finished and waiting call requests</li>
+        <li><a href="fay/index.html">Fay</a>, a Free user with smaller limits</li>
+        <li><a href="eli/index.html">Eli</a>, an employee who reviews calls and edits the business directory</li>
+        <li><a href="ada/index.html">Ada</a>, an admin who also manages users</li>
+      </ul>
+
+      <h2>What is real here</h2>
+      <p>This is a recording. A script ran the real Rails app, clicked through it and saved its pages, so most buttons are off. The people and businesses are made up, and the phone calls are simulated in the app itself too.</p>
+      <p>Built with Ruby on Rails by a five-person team at NYU Tandon. <a href="https://github.com/harshagarwalnyu/Dial-Delegate">Code and instructions on GitHub</a></p>
+    </main>
+  </body>
+</html>
