@@ -11,6 +11,10 @@ SimpleCov.start
 
 require 'cucumber/rails'
 
+# Rails loads Minitest, which would run after Cucumber and fail on its options.
+# multi_test did this for us until version 2.
+Minitest.define_singleton_method(:run) { |*| true }
+
 # By default, any exception happening in your Rails application will bubble up
 # to Cucumber so that your scenario will fail. This is a different from how
 # your application behaves in the production environment, where an error page will
