@@ -23,7 +23,7 @@ gem "bcrypt", "~> 3.1.7"
 # Role-based authorization policies (spec 2.2) [https://github.com/varvet/pundit]
 gem "pundit", "~> 2.5"
 # Subscription billing through Stripe Checkout and webhooks [https://github.com/stripe/stripe-ruby]
-gem "stripe", "~> 18.0"
+gem "stripe", "~> 22.0"
 # Google OAuth 2.0 for Calendar and Gmail integrations [feature 11]
 gem "omniauth-google-oauth2", "~> 1.2"
 gem "omniauth-rails_csrf_protection", "~> 2.0"
