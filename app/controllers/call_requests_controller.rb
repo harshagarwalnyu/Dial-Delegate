@@ -38,6 +38,11 @@ class CallRequestsController < ApplicationController
   end
 
   def update
+    # The agent may only say what the user confirmed.
+    if @call_request.confirmed_at? || @call_request.finished?
+      return redirect_to @call_request, alert: "This call request can no longer be changed"
+    end
+
     if @call_request.update(call_request_params)
       redirect_to @call_request, notice: "Call request updated successfully"
     else
@@ -64,11 +69,15 @@ class CallRequestsController < ApplicationController
   end
 
   def cancel
-    if @call_request.status.in?(%w[completed failed])
-      return redirect_to @call_request, alert: "This call request is already finished"
-    end
+    # Locked, so a call that finishes at the same moment keeps its result.
+    finished = @call_request.with_lock do
+      next true if @call_request.status.in?(%w[completed failed])
 
-    @call_request.update!(status: "cancelled")
+      @call_request.update!(status: "cancelled")
+      false
+    end
+    return redirect_to @call_request, alert: "This call request is already finished" if finished
+
     redirect_to call_requests_path, notice: "Call request cancelled successfully"
   end
 
