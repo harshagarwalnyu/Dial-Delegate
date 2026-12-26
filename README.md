@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/harshagarwalnyu/Dial-Delegate/actions/workflows/ci.yml/badge.svg)](https://github.com/harshagarwalnyu/Dial-Delegate/actions/workflows/ci.yml)
 
+**[Click through the demo](https://harshagarwalnyu.github.io/Dial-Delegate/)**: pages saved from the real app, with a replay of a live call.
+
 Hand your customer service calls to an agent. You describe the problem and approve the details. The agent makes the call, tries again if nobody answers, streams the transcript while it talks, and tells you the result.
 
 Built with Ruby on Rails 8.1 as a five-person team project for CS-UY 4513 Software Engineering at NYU Tandon.

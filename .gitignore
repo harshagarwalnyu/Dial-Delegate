@@ -11,3 +11,6 @@
 /coverage
 /config/master.key
 /config/credentials/*.key
+
+# The saved demo, built by script/build_demo.rb
+/_site

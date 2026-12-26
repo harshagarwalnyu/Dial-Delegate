@@ -1,0 +1,3 @@
+.demo-bar { margin: 0; padding: .5rem 1rem; text-align: center; font-size: .9rem; background: var(--wait-soft); color: var(--wait); }
+.demo-bar a { color: inherit; margin-left: .75rem; }
+.demo-note { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); width: max-content; max-width: 92vw; margin: 0; padding: .75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: 0 4px 16px rgb(0 0 0 / .2); }
